@@ -1,0 +1,7 @@
+services:
+  - type: static
+    name: mithinga-portfolio
+    env: static
+    buildCommand: ""
+    publishPath: "." # This tells Render to look in the root folder
+    autoDeploy: true
