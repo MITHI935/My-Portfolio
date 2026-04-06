@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Mithinga — Developer · Filmmaker · Storyteller</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -375,6 +378,97 @@ section {
   section { padding: 80px 40px; }
   .stills-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 📱 MOBILE APP-LIKE RESPONSIVENESS */
+@media (max-width: 768px) {
+  :root {
+    --nav-height: 70px;
+  }
+  
+  html { scroll-padding-top: 5vh; }
+  
+  body { cursor: auto !important; }
+  #cur { display: none !important; }
+  
+  nav#nav { 
+    padding: 0 20px; 
+    height: 8vh;
+    backdrop-filter: blur(10px);
+    background: rgba(0,0,0,0.5);
+    mix-blend-mode: normal;
+  }
+  .nav-links { display: none; } /* Hide desktop links */
+  
+  section { padding: 60px 20px; min-height: auto; }
+  
+  .hero-content { padding-top: 50px; }
+  h1.hero-title { font-size: clamp(40px, 12vw, 80px); }
+  .hero-tagline { font-size: 16px; margin-top: 30px; }
+  
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .about-image { aspect-ratio: 1/1; }
+  
+  .sec-header { margin-bottom: 40px; }
+  .sec-title { font-size: 40px; }
+  
+  .film-reel-track { 
+    grid-template-columns: 1fr; 
+    gap: 20px; 
+  }
+  .project-cell { padding: 30px 20px; border-top-width: 30px; border-bottom-width: 30px; }
+  .project-cell h3 { font-size: 22px; }
+  
+  .motion-reel-grid { grid-template-columns: 1fr; }
+  
+  .stills-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  
+  .letterbox { height: 5vh; }
+  
+  /* Bottom Mobile Nav */
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--nav-height);
+    background: rgba(10, 10, 10, 0.9);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 9999;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: 0.3s;
+  }
+  
+  .mobile-nav-item i {
+    font-size: 18px;
+    margin-bottom: 5px;
+  }
+  
+  .mobile-nav-item.active {
+    color: var(--gold);
+  }
+  
+  footer { padding-bottom: calc(var(--nav-height) + 20px); }
+}
+
+@media (min-width: 769px) {
+  .mobile-nav { display: none; }
+}
 </style>
 </head>
 <body>
@@ -515,6 +609,30 @@ section {
   </section>
 </div>
 
+<!-- Mobile App Navigation -->
+<nav class="mobile-nav">
+  <a href="#about" class="mobile-nav-item">
+    <i class="fas fa-user-ninja"></i>
+    <span>ACT I</span>
+  </a>
+  <a href="#engineering" class="mobile-nav-item">
+    <i class="fas fa-code"></i>
+    <span>ACT II</span>
+  </a>
+  <a href="#motion" class="mobile-nav-item">
+    <i class="fas fa-film"></i>
+    <span>ACT III</span>
+  </a>
+  <a href="#stills" class="mobile-nav-item">
+    <i class="fas fa-camera"></i>
+    <span>ACT IV</span>
+  </a>
+  <a href="#contact" class="mobile-nav-item">
+    <i class="fas fa-paper-plane"></i>
+    <span>INQUIRY</span>
+  </a>
+</nav>
+
 <footer>
   <span>© 2026 MITHINGA</span>
   <span>FOR YOUR CONSIDERATION</span>
@@ -598,6 +716,7 @@ class WorldEngine {
   }
   
   onMouseMove(e) {
+    if ('ontouchstart' in window) return;
     this.targetX = (e.clientX / window.innerWidth) - 0.5;
     this.targetY = (e.clientY / window.innerHeight) - 0.5;
     
@@ -764,11 +883,30 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // --- NAVIGATION ---
-  document.querySelectorAll('.nav-links a, .nav-logo').forEach(link => {
+  document.querySelectorAll('.nav-links a, .nav-logo, .mobile-nav-item').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
       const target = document.querySelector(link.getAttribute('href'));
       if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Highlight mobile nav on scroll
+  window.addEventListener('scroll', () => {
+    let current = "";
+    sections.forEach((section) => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.clientHeight;
+      if (pageYOffset >= sectionTop - 200) {
+        current = section.getAttribute("id");
+      }
+    });
+
+    document.querySelectorAll(".mobile-nav-item").forEach((link) => {
+      link.classList.remove("active");
+      if (link.getAttribute("href").substring(1) === current) {
+        link.classList.add("active");
+      }
     });
   });
 
